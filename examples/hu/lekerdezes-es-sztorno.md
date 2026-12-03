@@ -22,6 +22,34 @@ $query->finishDate;     // Finish date (?string)
 $query->method;         // Payment method, e.g. "CARD" (?string)
 ```
 
+## Tranzakció állapotának lekérdezése
+
+A `status()` egyetlen tranzakciónak csak az aktuális állapotát kéri le, a részletei nélkül. Könnyebb hívás, mint a `query()`, ezért ezt használd, ha egy tranzakció állapotát figyeled; a `query()` akkor kell, ha az összegekre, a dátumokra vagy a fizetési módra is szükséged van. Pontosan az egyiket add meg a `transactionId` és az `orderRef` közül, különben a kérés elküldése előtt `InvalidArgumentException` keletkezik.
+
+```php
+use Netipar\SimplePay\Facades\SimplePay;
+use Netipar\SimplePay\Enums\Currency;
+
+$status = SimplePay::payment()->status(
+    currency: Currency::HUF,
+    transactionId: 123456,
+);
+
+// Or by your order reference
+$status = SimplePay::payment()->status(
+    currency: Currency::HUF,
+    orderRef: 'ORDER-123',
+);
+
+$status->status;        // Transaction status (PaymentStatus)
+$status->endState;      // true when the status will not change any more (bool)
+$status->transactionId; // SimplePay transaction ID (int)
+$status->orderRef;      // Order reference (string)
+$status->merchant;      // Merchant account ID (string)
+```
+
+Végleges (`endState: true`) állapot a `FINISHED`, a `CANCELLED`, a `NOTAUTHORIZED`, a `TIMEOUT` és a `REVERSED`; az `INIT`, az `INPAYMENT`, az `INFRAUD` és az `AUTHORIZED` még változhat.
+
 ## Visszatérítés (refund)
 
 Visszatérítés esetén az összeg (részben vagy egészben) visszakerül a vásárló számlájára.
@@ -146,7 +174,8 @@ try {
 
 | Művelet                | Metódus     | Mikor használd                                      |
 |------------------------|-------------|-----------------------------------------------------|
-| Lekérdezés             | `query()`   | Tranzakció aktuális állapotának lekérdezése          |
+| Lekérdezés             | `query()`   | Tranzakció adatainak és állapotának lekérdezése      |
+| Állapot                | `status()`  | Csak az állapot lekérdezése, pl. ismételt figyeléshez |
 | Visszatérítés          | `refund()`  | Részleges vagy teljes visszatérítés a vásárlónak     |
 | Sztornó                | `cancel()`  | Tranzakció teljes visszavonása                       |
 | Kétlépcsős befejezése  | `finish()`  | Preautorizált összeg tényleges terhelése             |

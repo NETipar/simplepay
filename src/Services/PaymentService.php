@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Netipar\SimplePay\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use InvalidArgumentException;
 use Netipar\SimplePay\Dto\ApplePayDoRequest;
 use Netipar\SimplePay\Dto\ApplePayStartRequest;
 use Netipar\SimplePay\Dto\BackResponse;
@@ -19,6 +20,7 @@ use Netipar\SimplePay\Dto\PaymentResponse;
 use Netipar\SimplePay\Dto\QueryResponse;
 use Netipar\SimplePay\Dto\RefundRequest;
 use Netipar\SimplePay\Dto\RefundResponse;
+use Netipar\SimplePay\Dto\StatusResponse;
 use Netipar\SimplePay\Enums\Currency;
 use Netipar\SimplePay\Enums\ErrorCode;
 use Netipar\SimplePay\Exceptions\SimplePayApiException;
@@ -236,6 +238,40 @@ readonly class PaymentService
         $response = $this->client->post('/v2/query', $payload, $secretKey);
 
         return QueryResponse::fromArray($response);
+    }
+
+    /**
+     * The current status of one transaction, without its details: lighter than query(), meant for polling.
+     *
+     * @throws InvalidArgumentException When not exactly one of the transaction ID and the order reference is given.
+     * @throws RandomException
+     * @throws ConnectionException
+     */
+    public function status(Currency $currency, ?int $transactionId = null, ?string $orderRef = null): StatusResponse
+    {
+        if (($transactionId === null) === ($orderRef === null)) {
+            throw new InvalidArgumentException('A status request needs exactly one of `transactionId` and `orderRef`.');
+        }
+
+        $merchant = $this->merchantResolver->getMerchant($currency);
+        $secretKey = $this->merchantResolver->getSecretKey($currency);
+
+        $payload = [
+            'salt' => bin2hex(random_bytes(16)),
+            'merchant' => $merchant,
+        ];
+
+        if ($transactionId !== null) {
+            $payload['transactionId'] = $transactionId;
+        }
+
+        if ($orderRef !== null) {
+            $payload['orderRef'] = $orderRef;
+        }
+
+        $response = $this->client->post('/v2/status', $payload, $secretKey);
+
+        return StatusResponse::fromArray($response);
     }
 
     /**

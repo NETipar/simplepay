@@ -216,6 +216,20 @@ $result->paymentDate;    // Payment date
 $result->finishDate;     // Finish date (two-step)
 ```
 
+### Check Transaction Status
+
+`status()` returns only the current status of one transaction, so it is lighter than `query()` and suits polling. Pass exactly one of `transactionId` and `orderRef`.
+
+```php
+$status = SimplePay::payment()->status(
+    currency: Currency::HUF,
+    orderRef: 'ORDER-2026-001',
+);
+
+$status->status;   // PaymentStatus enum
+$status->endState; // true when the status will not change any more
+```
+
 ### Cancel a Transaction
 
 ```php
@@ -571,7 +585,7 @@ Set `SIMPLEPAY_LOG_CHANNEL` to any Laravel log channel name. Example dedicated c
 
 | Service | Access | Purpose |
 |---|---|---|
-| `PaymentService` | `SimplePay::payment()` | Standard payments, refunds, queries, Apple Pay, Google Pay, EAM |
+| `PaymentService` | `SimplePay::payment()` | Standard payments, refunds, queries, status checks, Apple Pay, Google Pay, EAM |
 | `CardStorageService` | `SimplePay::cardStorage()` | OneClick, recurring, card/token management |
 | `AutoPaymentService` | `SimplePay::autoPayment()` | PCI-DSS direct card payments |
 | `RtpService` | `SimplePay::rtp()` | Request to Pay (bank transfers) |
@@ -580,7 +594,7 @@ Set `SIMPLEPAY_LOG_CHANNEL` to any Laravel log channel name. Example dedicated c
 
 This package is built based on the **SimplePay PHP SDK v2.1** (API v2). All API requests include the `sdkVersion: SimplePay_PHP_SDK_2.1_Laravel` identifier.
 
-The merchant-side Google Pay flow follows the Payment PHP SDK 2.1.5 (2026-06-27) and the SimplePay Google Pay documentation (2026-09-01); the `urls` and `pending` handling follows the Request to Pay documentation (2026-08-17).
+The merchant-side Google Pay flow follows the Payment PHP SDK 2.1.5 (2026-06-27) and the SimplePay Google Pay documentation (2026-09-01); the `urls` and `pending` handling follows the Request to Pay documentation (2026-08-17); `status()` follows the Status API of the SimplePay developer portal (2026-07-28).
 
 ## Examples
 

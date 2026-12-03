@@ -28,6 +28,40 @@ $query = SimplePay::payment()->query(
 | `$query->finishDate` | `?string` | Finish date for two-step payments (ISO 8601) |
 | `$query->method` | `?string` | Payment method (e.g. `CARD`) |
 
+## Check the Status of a Transaction
+
+`status()` asks SimplePay for the current status of one transaction only, without its details. It is lighter than `query()`, so use it when you poll a transaction, and `query()` when you need the amounts, dates or payment method. Pass exactly one of `transactionId` and `orderRef`; otherwise it throws `InvalidArgumentException` before sending anything.
+
+```php
+use Netipar\SimplePay\Facades\SimplePay;
+use Netipar\SimplePay\Enums\Currency;
+
+$status = SimplePay::payment()->status(
+    currency: Currency::HUF,
+    transactionId: 123456,
+);
+
+// Or by your order reference
+$status = SimplePay::payment()->status(
+    currency: Currency::HUF,
+    orderRef: 'ORDER-123',
+);
+
+if ($status->endState) {
+    // FINISHED, CANCELLED, NOTAUTHORIZED, TIMEOUT or REVERSED: the status will not change any more
+}
+```
+
+### Status Response Properties
+
+| Property | Type | Description |
+|---|---|---|
+| `$status->status` | `PaymentStatus` | Current transaction status |
+| `$status->endState` | `bool` | `true` when the status is final (`FINISHED`, `CANCELLED`, `NOTAUTHORIZED`, `TIMEOUT`, `REVERSED`) |
+| `$status->transactionId` | `int` | SimplePay transaction ID |
+| `$status->orderRef` | `string` | Your order reference |
+| `$status->merchant` | `string` | Merchant account ID |
+
 ## Refund a Transaction
 
 Issue a partial or full refund for a completed transaction.

@@ -9,6 +9,7 @@ use Netipar\SimplePay\Dto\RedirectUrls;
 use Netipar\SimplePay\Dto\RefundRequest;
 use Netipar\SimplePay\Enums\Currency;
 use Netipar\SimplePay\Enums\PaymentMethod;
+use Netipar\SimplePay\Enums\PaymentStatus;
 use Netipar\SimplePay\Exceptions\SimplePayApiException;
 use Netipar\SimplePay\Services\PaymentService;
 use Netipar\SimplePay\Support\Signature;
@@ -218,6 +219,88 @@ it('sends a query request by transaction id', function () {
             && $body['merchant'] === 'TEST_HUF_MERCHANT';
     });
 });
+
+it('sends a status request by transaction id', function () {
+    Http::fake([
+        'sandbox.simplepay.hu/payment/v2/status' => fakeSimplePayResponse([
+            'salt' => 'response-salt',
+            'merchant' => 'TEST_HUF_MERCHANT',
+            'orderRef' => 'ORD-001',
+            'transactionId' => 12345,
+            'status' => 'INPAYMENT',
+            'endState' => false,
+        ], 'TEST_HUF_SECRET_KEY'),
+    ]);
+
+    $response = app(PaymentService::class)->status(Currency::HUF, transactionId: 12345);
+
+    expect($response->transactionId)->toBe(12345)
+        ->and($response->orderRef)->toBe('ORD-001')
+        ->and($response->status)->toBe(PaymentStatus::InPayment)
+        ->and($response->endState)->toBeFalse()
+        ->and($response->merchant)->toBe('TEST_HUF_MERCHANT');
+
+    Http::assertSent(function ($request) {
+        $body = json_decode($request->body(), true);
+
+        return $request->url() === 'https://sandbox.simplepay.hu/payment/v2/status'
+            && array_keys($body) === ['salt', 'merchant', 'transactionId', 'sdkVersion']
+            && $body['merchant'] === 'TEST_HUF_MERCHANT'
+            && $body['transactionId'] === 12345
+            && strlen($body['salt']) === 32
+            && $body['sdkVersion'] === 'SimplePay_PHP_SDK_2.1_Laravel';
+    });
+});
+
+it('sends a status request by order reference', function () {
+    Http::fake([
+        'sandbox.simplepay.hu/payment/v2/status' => fakeSimplePayResponse([
+            'salt' => 'response-salt',
+            'merchant' => 'TEST_EUR_MERCHANT',
+            'orderRef' => 'ORD-002',
+            'transactionId' => '67890',
+            'status' => 'FINISHED',
+            'endState' => true,
+        ], 'TEST_EUR_SECRET_KEY'),
+    ]);
+
+    $response = app(PaymentService::class)->status(Currency::EUR, orderRef: 'ORD-002');
+
+    expect($response->transactionId)->toBe(67890)
+        ->and($response->status)->toBe(PaymentStatus::Finished)
+        ->and($response->endState)->toBeTrue();
+
+    Http::assertSent(function ($request) {
+        $body = json_decode($request->body(), true);
+
+        return $body['merchant'] === 'TEST_EUR_MERCHANT'
+            && $body['orderRef'] === 'ORD-002'
+            && ! array_key_exists('transactionId', $body);
+    });
+});
+
+it('refuses a status request without exactly one identifier', function (?int $transactionId, ?string $orderRef) {
+    Http::fake();
+
+    expect(fn () => app(PaymentService::class)->status(Currency::HUF, $transactionId, $orderRef))
+        ->toThrow(InvalidArgumentException::class, 'exactly one of `transactionId` and `orderRef`');
+
+    Http::assertNothingSent();
+})->with([
+    'neither' => [null, null],
+    'both' => [12345, 'ORD-001'],
+]);
+
+it('throws SimplePayApiException when the status request fails', function () {
+    Http::fake([
+        'sandbox.simplepay.hu/payment/v2/status' => fakeSimplePayResponse([
+            'salt' => 'response-salt',
+            'errorCodes' => ['5011'],
+        ], 'TEST_HUF_SECRET_KEY'),
+    ]);
+
+    app(PaymentService::class)->status(Currency::HUF, orderRef: 'ORD-UNKNOWN');
+})->throws(SimplePayApiException::class);
 
 it('sends a cancel request', function () {
     $secretKey = 'TEST_HUF_SECRET_KEY';

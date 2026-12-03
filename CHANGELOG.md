@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/NETipar/simplepay/compare/v2.1.0...HEAD)
 
+### Added
+
+- `SimplePay::payment()->status()` calls the new SimplePay Status API (`/v2/status`, 2026-07-28): it returns only the current status of one transaction as a `StatusResponse` (`status`, `endState`, `transactionId`, `orderRef`, `merchant`), so it is lighter than `query()` and suits polling. Pass exactly one of `transactionId` and `orderRef`; otherwise it throws `InvalidArgumentException` before sending.
+
 ## [v2.1.0](https://github.com/NETipar/simplepay/compare/v2.0.0...v2.1.0) - 2026-10-18
 
 ### Fixed
