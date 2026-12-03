@@ -18,7 +18,6 @@ SIMPLEPAY_HUF_MERCHANT=your_huf_merchant_id
 SIMPLEPAY_HUF_SECRET_KEY=your_huf_secret_key
 SIMPLEPAY_EUR_MERCHANT=your_eur_merchant_id
 SIMPLEPAY_EUR_SECRET_KEY=your_eur_secret_key
-SIMPLEPAY_BACK_URL=https://yourdomain.com/payment/back
 SIMPLEPAY_LOG_CHANNEL=simplepay
 SIMPLEPAY_TIMEOUT=600
 SIMPLEPAY_GOOGLE_PAY_MERCHANT_ID=your_google_pay_merchant_id
@@ -71,25 +70,30 @@ return [
     | API URLs
     |--------------------------------------------------------------------------
     |
-    | The sandbox and live API URLs of SimplePay.
+    | The package selects the API URL by the sandbox setting.
     | Usually there is no need to change them.
     |
     */
-    'urls' => [
-        'sandbox' => 'https://sandbox.simplepay.hu/payment/v2',
-        'live' => 'https://secure.simplepay.hu/payment/v2',
+    'api' => [
+        'live' => 'https://secure.simplepay.hu/payment',
+        'sandbox' => 'https://sandbox.simplepay.hu/payment',
+        'live_securepay' => 'https://securepay.simplepay.hu',
+        'sandbox_securepay' => 'https://sandbox.simplepay.hu',
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | Back URL
+    | URLs
     |--------------------------------------------------------------------------
     |
-    | The default back URL where the customer arrives after the
-    | payment. You can override it in the PaymentRequest.
+    | The package does not read these values. `back` is a place for your own
+    | back URL; `ipn` is the name of the package's IPN route.
     |
     */
-    'back_url' => env('SIMPLEPAY_BACK_URL'),
+    'urls' => [
+        'back' => env('SIMPLEPAY_BACK_URL'),
+        'ipn' => 'simplepay.ipn',
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -132,7 +136,7 @@ return [
     | Auto Challenge (3DS)
     |--------------------------------------------------------------------------
     |
-    | Automatic 3D Secure challenge request.
+    | Not used: the package does not read this value, so it has no effect.
     |
     */
     'auto_challenge' => env('SIMPLEPAY_AUTO_CHALLENGE', true),
@@ -206,13 +210,14 @@ SIMPLEPAY_TIMEOUT=900  # 15 minutes
 
 Ez azt jelenti, hogy a vásárlónak ennyi ideje van befejezni a fizetést a SimplePay oldalán.
 
-## Auto challenge (3DS)
+## Nem használt beállítások
 
-Az `auto_challenge` beállítás szabályozza, hogy a package automatikusan kéri-e a 3D Secure hitelesítési kivételt. Alapértelmezetten be van kapcsolva:
+Két beállítás szerepel a konfigurációs fájlban, de a package nem olvassa őket, ezért a módosításuknak nincs hatása:
 
-```env
-SIMPLEPAY_AUTO_CHALLENGE=true
-```
+- `urls.back` (`SIMPLEPAY_BACK_URL`): hely a saját back URL-ednek. Egy fizetés csak azt a címet használja, amelyet a kérés `url` paraméterében átadsz, például `route('simplepay.back')`; lásd [Back URL kezelése](visszaterites.md).
+- `auto_challenge` (`SIMPLEPAY_AUTO_CHALLENGE`): a package nem kezeli magától a 3DS challenge-et. A SimplePay a challenge-et `3004`-es hibakóddal és egy `redirectUrl` címmel jelzi, a vásárlót az alkalmazásod irányítja oda; lásd [Kártyatárolás](kartya-tarolas.md).
+
+Mindkét kulcs a konfigurációs fájlban marad, így az az alkalmazás, amelyik maga olvassa őket (például `config('simplepay.urls.back')`), továbbra is működik.
 
 ## Google Pay
 

@@ -18,7 +18,6 @@ SIMPLEPAY_HUF_MERCHANT=your_huf_merchant_id
 SIMPLEPAY_HUF_SECRET_KEY=your_huf_secret_key
 SIMPLEPAY_EUR_MERCHANT=your_eur_merchant_id
 SIMPLEPAY_EUR_SECRET_KEY=your_eur_secret_key
-SIMPLEPAY_BACK_URL=https://yourdomain.com/payment/back
 SIMPLEPAY_LOG_CHANNEL=simplepay
 SIMPLEPAY_TIMEOUT=600
 SIMPLEPAY_GOOGLE_PAY_MERCHANT_ID=your_google_pay_merchant_id
@@ -75,19 +74,26 @@ return [
     | sandbox setting. You typically don't need to change these.
     |
     */
-    'api_url' => env('SIMPLEPAY_API_URL', 'https://secure.simplepay.hu/payment/v2'),
-    'sandbox_api_url' => env('SIMPLEPAY_SANDBOX_API_URL', 'https://sandbox.simplepay.hu/payment/v2'),
+    'api' => [
+        'live' => 'https://secure.simplepay.hu/payment',
+        'sandbox' => 'https://sandbox.simplepay.hu/payment',
+        'live_securepay' => 'https://securepay.simplepay.hu',
+        'sandbox_securepay' => 'https://sandbox.simplepay.hu',
+    ],
 
     /*
     |--------------------------------------------------------------------------
-    | Back URL
+    | URLs
     |--------------------------------------------------------------------------
     |
-    | Default URL where customers are redirected after payment.
-    | Can be overridden per transaction in the PaymentRequest.
+    | The package does not read these values. `back` is a place for your own
+    | back URL; `ipn` is the name of the package's IPN route.
     |
     */
-    'back_url' => env('SIMPLEPAY_BACK_URL'),
+    'urls' => [
+        'back' => env('SIMPLEPAY_BACK_URL'),
+        'ipn' => 'simplepay.ipn',
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -130,7 +136,7 @@ return [
     | Auto Challenge
     |--------------------------------------------------------------------------
     |
-    | When enabled, the package automatically handles 3DS challenge flows.
+    | Not used: the package does not read this value, so it has no effect.
     |
     */
     'auto_challenge' => env('SIMPLEPAY_AUTO_CHALLENGE', true),
@@ -186,9 +192,14 @@ The `timeout` value (in seconds) controls how long a payment session remains val
 
 The default value is 600 seconds (10 minutes).
 
-## Auto Challenge
+## Unused Settings
 
-When `auto_challenge` is enabled, the package automatically handles 3D Secure challenge flows during card payments. This is enabled by default and is recommended for most use cases.
+Two settings are in the config file, but the package does not read them, so changing them has no effect:
+
+- `urls.back` (`SIMPLEPAY_BACK_URL`): a place for your own back URL. A payment only uses the `url` you pass to its request, such as `route('simplepay.back')`; see [Back URL Handling](back-url.md).
+- `auto_challenge` (`SIMPLEPAY_AUTO_CHALLENGE`): the package does not handle a 3DS challenge on its own. SimplePay reports a challenge as error code `3004` with a `redirectUrl`, and your application sends the customer there; see [Card Storage](card-storage.md).
+
+Both keys stay in the config file, so an application that reads them itself (for example `config('simplepay.urls.back')`) keeps working.
 
 ## Google Pay
 
