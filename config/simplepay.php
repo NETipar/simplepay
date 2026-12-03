@@ -62,8 +62,11 @@ return [
     | URLs
     |--------------------------------------------------------------------------
     |
-    | back: The URL where SimplePay redirects the customer after payment.
-    | ipn: The route name for the IPN webhook endpoint.
+    | The package does not read these values; they are here for your own use.
+    |
+    | back: A place for your own back URL. A payment only uses the URL you
+    |       pass to its request, such as route('simplepay.back').
+    | ipn: The name of the package's IPN route.
     |
     */
 
@@ -126,7 +129,9 @@ return [
     | Auto Challenge
     |--------------------------------------------------------------------------
     |
-    | Automatically handle 3DS challenge flow for AutoPayment transactions.
+    | Not used: the package does not read this value, so it has no effect.
+    | SimplePay reports a 3DS challenge as error code 3004 with a redirectUrl,
+    | and your application sends the customer there.
     |
     */
 

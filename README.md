@@ -74,7 +74,6 @@ Add your merchant credentials to `.env`:
 SIMPLEPAY_SANDBOX=true
 SIMPLEPAY_HUF_MERCHANT=your_merchant_id
 SIMPLEPAY_HUF_SECRET_KEY=your_secret_key
-SIMPLEPAY_BACK_URL=https://yourdomain.com/payment/back
 ```
 
 ## Usage
@@ -530,10 +529,8 @@ Key `.env` variables:
 SIMPLEPAY_SANDBOX=true
 SIMPLEPAY_HUF_MERCHANT=your_merchant_id
 SIMPLEPAY_HUF_SECRET_KEY=your_secret_key
-SIMPLEPAY_BACK_URL=https://yourdomain.com/payment/back
 SIMPLEPAY_TIMEOUT=600
 SIMPLEPAY_LOG_CHANNEL=simplepay
-SIMPLEPAY_AUTO_CHALLENGE=true
 SIMPLEPAY_GOOGLE_PAY_MERCHANT_ID=your_google_pay_merchant_id
 SIMPLEPAY_GOOGLE_PAY_MERCHANT_NAME="Your Shop"
 ```
@@ -546,6 +543,8 @@ SIMPLEPAY_EUR_SECRET_KEY=your_eur_secret_key
 SIMPLEPAY_USD_MERCHANT=your_usd_merchant_id
 SIMPLEPAY_USD_SECRET_KEY=your_usd_secret_key
 ```
+
+The config file also defines `urls.back` (`SIMPLEPAY_BACK_URL`) and `auto_challenge` (`SIMPLEPAY_AUTO_CHALLENGE`), but the package does not read them, so they have no effect. A payment only uses the `url` you pass to its request, such as `route('simplepay.back')`, and your application handles a 3DS challenge itself: see [Error Handling](#error-handling).
 
 ## Logos and Assets
 

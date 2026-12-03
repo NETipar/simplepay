@@ -432,15 +432,15 @@ SIMPLEPAY_HUF_MERCHANT=merchant_id
 SIMPLEPAY_HUF_SECRET_KEY=secret_key
 SIMPLEPAY_EUR_MERCHANT=eur_merchant_id
 SIMPLEPAY_EUR_SECRET_KEY=eur_secret_key
-SIMPLEPAY_BACK_URL=https://yourdomain.com/payment/back
 SIMPLEPAY_TIMEOUT=600
 SIMPLEPAY_LOG_CHANNEL=simplepay
-SIMPLEPAY_AUTO_CHALLENGE=true
 SIMPLEPAY_GOOGLE_PAY_MERCHANT_ID=google_pay_merchant_id
 SIMPLEPAY_GOOGLE_PAY_MERCHANT_NAME="Shop name"
 ```
 
 Multi-currency: configure separate merchant credentials per currency (HUF, EUR, USD).
+
+The config file also defines `urls.back` (`SIMPLEPAY_BACK_URL`) and `auto_challenge` (`SIMPLEPAY_AUTO_CHALLENGE`), but the package does not read them: pass the back URL as `url` on each request, and handle a 3DS challenge (error code 3004, `redirectUrl`) in the application.
 
 Publish config with: `php artisan vendor:publish --tag=simplepay-config` (or `--tag=simplepay` for config and logos).
 
