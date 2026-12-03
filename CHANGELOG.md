@@ -1,6 +1,18 @@
 # Release Notes
 
-## [Unreleased](https://github.com/NETipar/simplepay/compare/v2.2.0...HEAD)
+## [Unreleased](https://github.com/NETipar/simplepay/compare/v2.2.1...HEAD)
+
+## [v2.2.1](https://github.com/NETipar/simplepay/compare/v2.2.0...v2.2.1) - 2026-12-03
+
+### Fixed
+
+- `IpnMessage::$paymentMethod` is read from the `method` field of the IPN, where SimplePay's documentation puts the payment method (for example `CARD`). The package only read `paymentMethod`, so the property stayed `null` for such an IPN. A body with `paymentMethod` is still read.
+
+### Documentation
+
+- `cancel()` only works for a transaction in the `INIT` status. To release the hold of a two-step payment, call `finish()` with an amount of `0`; the README, the guides and the Boost skill no longer recommend `cancel()` for that.
+- `urls.back` (`SIMPLEPAY_BACK_URL`) and `auto_challenge` (`SIMPLEPAY_AUTO_CHALLENGE`) are documented as settings the package does not read: a payment uses the `url` of its request, and the application handles a 3DS challenge (error `3004` with a `redirectUrl`) itself. Both keys stay in the config file.
+- An RTP refund needs `originalTotal`: SimplePay rejects a refund without it with error `5020`. The parameter stays optional in `rtp()->refund()` until the next major version.
 
 ## [v2.2.0](https://github.com/NETipar/simplepay/compare/v2.1.0...v2.2.0) - 2026-12-03
 
@@ -17,6 +29,7 @@
 ### Fixed
 
 - Requests now send the fields of the official SimplePay PHP SDK samples. Several calls could not work before; no action is needed unless noted below.
+  
   - Every request sends `sdkVersion`; card and token queries and cancels send the currency.
   - `PaymentRequest` sends the shipping cost as `shippingCost`, so SimplePay adds it to the amount to pay (it was sent as `shippingPrice` and ignored), and `Item` sends its description as `desc`.
   - OneClick (`CardStorageDoRequest`): new optional `cardSecret`, `type`, `threeDSReqAuthMethod`, `browser`, `customer` and `invoice`; `transactionId` is deprecated and no longer sent, because the card is identified by `cardId` (the transaction ID of the card registration).
@@ -27,6 +40,7 @@
   - qvik (`EamStartRequest`): sends `eamType` (default 1, QR), `language` and `timeout`.
   
 - The debug log (`SIMPLEPAY_LOG_CHANNEL`) no longer contains card numbers, expiry dates, CVCs, card secrets or tokens.
+  
 
 ### Added
 
