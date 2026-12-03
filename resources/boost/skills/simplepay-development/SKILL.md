@@ -351,6 +351,8 @@ $result = SimplePay::rtp()->do(new RtpDoRequest(
 
 // Query/refund/reverse RTP
 SimplePay::rtp()->query(Currency::HUF, transactionId: '12345');
+// Always pass originalTotal (the original amount): SimplePay rejects an RTP refund without it (5020);
+// the parameter is optional in the signature and becomes required in the next major version
 SimplePay::rtp()->refund(Currency::HUF, transactionId: '12345', amount: 5000, originalTotal: 5000);
 SimplePay::rtp()->reverse(Currency::HUF, transactionId: '12345');
 ```

@@ -155,8 +155,8 @@ it('sends query request to /rtp/query with orderRef', function () {
     });
 });
 
-it('sends refund request to /rtp/refund with the refund total', function () {
-    $response = $this->rtpService->refund(Currency::HUF, '123456', 500.0);
+it('sends refund request to /rtp/refund with the refund total and the original total', function () {
+    $response = $this->rtpService->refund(Currency::HUF, '123456', 500.0, originalTotal: 1000.0);
 
     expect($response)->toBeArray()
         ->and($response['refundStatus'])->toBe('REFUNDED');
@@ -165,7 +165,8 @@ it('sends refund request to /rtp/refund with the refund total', function () {
         return str_contains($httpRequest->url(), '/rtp/refund')
             && $httpRequest['merchant'] === 'TEST_HUF_MERCHANT'
             && $httpRequest['transactionId'] === '123456'
-            && (float) $httpRequest['refundTotal'] === 500.0;
+            && (float) $httpRequest['refundTotal'] === 500.0
+            && (float) $httpRequest['originalTotal'] === 1000.0;
     });
 });
 

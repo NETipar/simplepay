@@ -103,7 +103,7 @@ $query = SimplePay::rtp()->query(Currency::HUF, packageRef: 'PKG-2026-10');
 
 ## Refund an RTP Transaction
 
-Issue a refund for a completed RTP payment.
+Issue a refund for a completed RTP payment. Always pass `originalTotal`, the original amount of the transaction: the parameter is optional in the method signature, but SimplePay rejects a refund without it with error `5020` (`OriginalTotalCheckFailed`). It becomes a required parameter in the next major version.
 
 ```php
 use Netipar\SimplePay\Facades\SimplePay;

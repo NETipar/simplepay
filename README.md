@@ -398,7 +398,8 @@ $result = SimplePay::rtp()->start(new RtpStartRequest(
 // Query RTP status
 $status = SimplePay::rtp()->query(Currency::HUF, transactionId: $id);
 
-// Refund RTP (refund total, then the original total)
+// Refund RTP (refund total, then the original total); always pass originalTotal:
+// SimplePay rejects the refund without it (5020), required in the next major version
 SimplePay::rtp()->refund(Currency::HUF, $transactionId, 15000, originalTotal: 15000);
 
 // Reverse RTP
