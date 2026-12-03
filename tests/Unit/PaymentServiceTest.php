@@ -147,6 +147,33 @@ it('sends a finish request', function () {
     });
 });
 
+it('releases the hold of a two-step payment with a zero approve total', function () {
+    Http::fake([
+        'sandbox.simplepay.hu/payment/v2/finish' => fakeSimplePayResponse([
+            'transactionId' => 12345,
+            'approveTotal' => 0.0,
+        ], 'TEST_HUF_SECRET_KEY'),
+    ]);
+
+    $response = app(PaymentService::class)->finish(new FinishRequest(
+        currency: Currency::HUF,
+        transactionId: 12345,
+        orderRef: 'ORD-001',
+        amount: 0,
+        originalTotal: 1500.0,
+    ));
+
+    expect($response->total)->toBe(0.0);
+
+    Http::assertSent(function ($request) {
+        $body = json_decode($request->body(), true);
+
+        return str_contains($request->url(), '/v2/finish')
+            && (float) $body['approveTotal'] === 0.0
+            && (float) $body['originalTotal'] === 1500.0;
+    });
+});
+
 it('sends a refund request', function () {
     $secretKey = 'TEST_HUF_SECRET_KEY';
 

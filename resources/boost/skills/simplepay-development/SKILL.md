@@ -243,6 +243,8 @@ $status = SimplePay::payment()->status(
 
 ## Cancel a transaction
 
+`cancel()` only works for a transaction in the `INIT` status (the customer has not started to pay). To release the hold of a two-step payment, call `finish()` with `amount: 0`.
+
 ```php
 SimplePay::payment()->cancel(
     currency: Currency::HUF,

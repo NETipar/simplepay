@@ -232,6 +232,8 @@ $status->endState; // true when the status will not change any more
 
 ### Cancel a Transaction
 
+`cancel()` works for a transaction that is still in the `INIT` status: the customer has not started to pay yet. To release the hold of a two-step payment, call `finish()` with an amount of `0` instead.
+
 ```php
 SimplePay::payment()->cancel(
     currency: Currency::HUF,
