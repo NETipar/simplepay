@@ -148,6 +148,7 @@ it('accepts an IPN without currency and total, resolving secret key by merchant'
             && $event->ipn->transactionId === 67890
             && $event->ipn->currency === null
             && $event->ipn->total === null
+            && $event->ipn->paymentMethod === 'CARD'
             && $event->ipn->merchant === 'TEST_HUF_MERCHANT';
     });
 });

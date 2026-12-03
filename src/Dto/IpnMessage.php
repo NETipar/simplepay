@@ -9,6 +9,9 @@ use Netipar\SimplePay\Enums\PaymentStatus;
 
 readonly class IpnMessage
 {
+    /**
+     * @param  string|null  $paymentMethod  The `method` field of the IPN, e.g. "CARD".
+     */
     public function __construct(
         public string $orderRef,
         public int $transactionId,
@@ -33,7 +36,7 @@ readonly class IpnMessage
             currency: isset($data['currency']) ? Currency::from($data['currency']) : null,
             total: isset($data['total']) ? (float) $data['total'] : null,
             finishDate: $data['finishDate'] ?? null,
-            paymentMethod: $data['paymentMethod'] ?? null,
+            paymentMethod: $data['method'] ?? $data['paymentMethod'] ?? null,
             cardMask: $data['cardMask'] ?? null,
             merchant: $data['merchant'] ?? null,
         );
