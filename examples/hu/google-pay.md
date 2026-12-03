@@ -26,7 +26,7 @@ A pénznemhez tartozó SimplePay kereskedői adatokat ugyanúgy használja, mint
 3. A backend meghívja a `doGooglePay()`-t, és visszaadja az eredményt az oldalnak.
 4. 3DS challenge nélkül a vásárló a fizetési oldalon marad, és a SimplePay nem irányítja vissza. Az eredményt az oldalon kell megjeleníteni.
 5. Ha a kártyakibocsátó 3DS challenge-et kér, a válaszban `redirectUrl` érkezik, ide kell átirányítani a böngészőt. A challenge után a SimplePay a kérés `url` címére irányítja vissza a vásárlót az aláírt `r` és `s` paraméterekkel; ezeket a csomag `simplepay.back` route-ja kezeli.
-6. A rendelést az IPN (vagy egy `query()`) alapján teljesítsd, soha ne csak a szinkron válasz vagy a visszairányítás alapján.
+6. A rendelést az IPN (vagy egy szerveroldali `status()` vagy `query()` hívás) alapján teljesítsd, soha ne csak a szinkron válasz vagy a visszairányítás alapján.
 
 ## Backend
 

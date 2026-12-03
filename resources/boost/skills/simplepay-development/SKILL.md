@@ -14,7 +14,7 @@ Use this skill when:
 - Starting online payments and redirecting users to the SimplePay payment page
 - Handling IPN (Instant Payment Notification) webhooks
 - Processing back redirects after payment completion
-- Implementing refunds, cancellations, or transaction queries
+- Implementing refunds, cancellations, transaction queries, or status checks
 - Implementing two-step (authorize + capture) payment flows
 - Storing cards for OneClick payments or recurring billing
 - Implementing auto (PCI-DSS) payments with direct card data
@@ -226,6 +226,21 @@ $response = SimplePay::payment()->query(
 // $response->remainingTotal
 ```
 
+## Check a transaction's status
+
+`status()` returns only the current status of one transaction (POST `/v2/status`). It is lighter than `query()`: use it to poll, and `query()` when you need amounts, dates or the payment method. Pass exactly one of `transactionId` and `orderRef`, otherwise it throws `InvalidArgumentException` before sending.
+
+```php
+$status = SimplePay::payment()->status(
+    currency: Currency::HUF,
+    orderRef: 'ORDER-001', // or transactionId: 123456789
+);
+
+// $status->status    (PaymentStatus enum)
+// $status->endState  (true for FINISHED, CANCELLED, NOTAUTHORIZED, TIMEOUT, REVERSED: the status will not change)
+// $status->transactionId, $status->orderRef, $status->merchant
+```
+
 ## Cancel a transaction
 
 ```php
@@ -371,7 +386,7 @@ return response()->json([
 
 - A 3DS challenge (error code 3004) does not throw: `$response->requiresChallenge()` is true and the frontend navigates to `redirectUrl`. Other error codes throw `SimplePayApiException`.
 - Without 3DS the customer stays on the checkout page and SimplePay sends no back redirect.
-- Fulfil the order from the IPN or a `query()`, not from the synchronous response.
+- Fulfil the order from the IPN or a server-side `status()` or `query()` call, not from the synchronous response.
 - Needs `SIMPLEPAY_GOOGLE_PAY_MERCHANT_ID` and `SIMPLEPAY_GOOGLE_PAY_MERCHANT_NAME` (Google Pay & Wallet Console). Full JavaScript example: `examples/en/google-pay.md`.
 
 ## Event-specific redirect URLs

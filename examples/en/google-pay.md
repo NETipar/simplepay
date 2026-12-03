@@ -26,7 +26,7 @@ The SimplePay merchant credentials of the currency are used as for any other pay
 3. Your backend calls `doGooglePay()` and returns the result to the page.
 4. Without a 3DS challenge the customer stays on the checkout page, and SimplePay makes no back redirect. Show the result on the page.
 5. If the card issuer asks for a 3DS challenge, the response has a `redirectUrl`: send the browser there. After the challenge SimplePay redirects the customer to the `url` of the request with the signed `r` and `s` parameters, which the package's `simplepay.back` route handles.
-6. Fulfil the order from the IPN (or a `query()`), never from the synchronous response or the back redirect alone.
+6. Fulfil the order from the IPN (or a server-side `status()` or `query()` call), never from the synchronous response or the back redirect alone.
 
 ## Backend
 
