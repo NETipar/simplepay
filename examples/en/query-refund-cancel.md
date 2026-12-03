@@ -103,7 +103,7 @@ echo $refund->remainingTotal; // 1500
 
 ## Cancel a Transaction
 
-Cancel a transaction that has not yet been completed.
+Cancel a transaction that is still in the `INIT` status: the customer has not started to pay yet. SimplePay rejects the call once the payment is in progress. A cancelled transaction moves to the `CANCELLED` status.
 
 ```php
 use Netipar\SimplePay\Facades\SimplePay;
@@ -147,6 +147,19 @@ $finish = SimplePay::payment()->finish(new FinishRequest(
 ));
 ```
 
+To release the whole hold without charging anything, finish with an amount of `0`:
+
+```php
+// Release the authorized amount
+$finish = SimplePay::payment()->finish(new FinishRequest(
+    currency: Currency::HUF,
+    transactionId: 123456,
+    orderRef: 'ORDER-PREAUTH-001',
+    amount: 0,
+    originalTotal: 5000,
+));
+```
+
 ## Error Handling
 
 API error responses throw a `SimplePayApiException` containing the error code and its human-readable description:
@@ -169,7 +182,7 @@ try {
 }
 ```
 
-> **Tip:** `AUTHORIZED` (two-step) transactions cannot be refunded. Use `cancel()` to release the hold, or `finish()` to capture first.
+> **Tip:** `AUTHORIZED` (two-step) transactions cannot be refunded. Use `finish()` to capture first, or `finish()` with an amount of `0` to release the hold. `cancel()` only works for a transaction in the `INIT` status.
 
 ## Typical Workflow
 

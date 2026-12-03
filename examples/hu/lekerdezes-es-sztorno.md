@@ -108,7 +108,7 @@ $refund2 = SimplePay::payment()->refund(new RefundRequest(
 
 ## Sztornó (cancel)
 
-A sztornó teljesen visszavonja a tranzakciót. Csak még nem feldolgozott tranzakcióknál használható.
+A sztornó `CANCELLED` állapotba teszi a tranzakciót. Csak `INIT` állapotú tranzakciónál használható, vagyis amíg a vásárló nem kezdte el a fizetést; ha a fizetés már folyamatban van, a SimplePay elutasítja a hívást.
 
 ```php
 $cancel = SimplePay::payment()->cancel(
@@ -147,6 +147,19 @@ $finish = SimplePay::payment()->finish(new FinishRequest(
 ));
 ```
 
+A teljes zárolt összeget terhelés nélkül a `0` összegű `finish()` oldja fel:
+
+```php
+// Release the authorized amount
+$finish = SimplePay::payment()->finish(new FinishRequest(
+    currency: Currency::HUF,
+    transactionId: 123456,
+    orderRef: 'ORDER-PREAUTH-001',
+    amount: 0,
+    originalTotal: 15000,
+));
+```
+
 ## Hibakezelés
 
 Az API hibaválaszok `SimplePayApiException` kivételt dobnak, ami tartalmazza a hibakódot és annak leírását:
@@ -168,7 +181,7 @@ try {
 }
 ```
 
-> **Tipp:** Az `AUTHORIZED` státuszú (kétlépcsős) tranzakcióknál a `refund()` nem használható. Használd a `cancel()` metódust a zárolás feloldásához, vagy a `finish()` metódust a terheléshez.
+> **Tipp:** Az `AUTHORIZED` státuszú (kétlépcsős) tranzakcióknál a `refund()` nem használható. A terheléshez használd a `finish()` metódust, a zárolás feloldásához pedig a `0` összegű `finish()` hívást. A `cancel()` csak `INIT` állapotú tranzakciónál működik.
 
 ## Összefoglaló
 
@@ -177,5 +190,5 @@ try {
 | Lekérdezés             | `query()`   | Tranzakció adatainak és állapotának lekérdezése      |
 | Állapot                | `status()`  | Csak az állapot lekérdezése, pl. ismételt figyeléshez |
 | Visszatérítés          | `refund()`  | Részleges vagy teljes visszatérítés a vásárlónak     |
-| Sztornó                | `cancel()`  | Tranzakció teljes visszavonása                       |
-| Kétlépcsős befejezése  | `finish()`  | Preautorizált összeg tényleges terhelése             |
+| Sztornó                | `cancel()`  | Még el nem kezdett (`INIT`) tranzakció megszakítása  |
+| Kétlépcsős befejezése  | `finish()`  | Preautorizált összeg terhelése, `0` összeggel a zárolás feloldása |
