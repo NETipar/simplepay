@@ -99,13 +99,17 @@ $query = SimplePay::rtp()->query(Currency::HUF, packageRef: 'PKG-2026-10');
 
 ## RTP visszatérítés (refund)
 
-RTP tranzakció visszatérítése:
+Teljesült RTP tranzakció visszatérítése. Az `originalTotal`-t, vagyis az eredeti tranzakció összegét mindig add meg: a paraméter a metódus szignatúrájában opcionális, de nélküle a SimplePay `5020`-as hibával (`OriginalTotalCheckFailed`) elutasítja a visszatérítést. A következő major verzióban kötelező paraméter lesz.
 
 ```php
+// Partial refund: the refund total, then the original total of the transaction
 SimplePay::rtp()->refund(Currency::HUF, '12345', 1000, originalTotal: 5000);
+
+// Full refund
+SimplePay::rtp()->refund(Currency::HUF, '12345', 5000, originalTotal: 5000);
 ```
 
-A harmadik paraméter a visszatérítendő összeg, az `originalTotal` az eredeti tranzakció összege. Részleges visszatérítés is lehetséges.
+A harmadik paraméter a visszatérítendő összeg; részleges visszatérítés is lehetséges.
 
 ## RTP sztornó (reverse)
 

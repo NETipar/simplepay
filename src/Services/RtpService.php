@@ -81,7 +81,7 @@ readonly class RtpService
 
     /**
      * @param  float  $amount  The amount to refund (`refundTotal`).
-     * @param  float|null  $originalTotal  The original amount of the transaction, as the official SDK sends it.
+     * @param  float|null  $originalTotal  The original amount of the transaction. Always pass it: SimplePay rejects a refund without it with error 5020; required in the next major version.
      * @return array<string, mixed>
      *
      * @throws RandomException|ConnectionException
