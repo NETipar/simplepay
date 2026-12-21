@@ -486,7 +486,7 @@ Always use enum cases instead of raw strings:
 - **`PaymentStatus`** -- `INIT`, `FINISHED`, `AUTHORIZED`, `NOTAUTHORIZED`, `INPAYMENT`, `CANCELLED`, `TIMEOUT`, `INFRAUD`, `FRAUD`, `REFUND`, `REVERSED`
 - **`BackEvent`** -- `SUCCESS`, `FAIL`, `CANCEL`, `TIMEOUT`, `PENDING` (Request to Pay)
 - **`TransactionType`** -- `CIT` (Customer Initiated), `MIT` (Merchant Initiated), `REC` (Recurring)
-- **`ErrorCode`** -- 350+ error codes with Hungarian descriptions
+- **`ErrorCode`** -- 390 error codes with Hungarian descriptions
 
 ## Error Handling
 

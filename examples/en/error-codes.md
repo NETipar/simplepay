@@ -21,16 +21,27 @@ try {
 | Code | Enum | Description |
 |------|------|-------------|
 | 999 | `GeneralError` | General error |
+| 1003 | `TransactionRejected` | Rejected transaction |
+| 1200 | `RequestSignatureInvalid` | Invalid signature |
+| 1400 | `CardStorageError` | Card storage error |
+| 1500 | `StoredCardNotFound2` | Stored card not found |
 | 1529 | `InternalError` | SimplePay internal error |
+| 1600 | `InvalidExternalId` | Invalid external identifier |
+| 1650 | `TransactionExistsNotRestartable` | Transaction already exists (and is not marked as restartable) |
+| 1800 | `InvalidStoredCardAmount` | Invalid amount for stored card |
+| 1900 | `InternalError3` | Internal error |
 | 2999 | `InternalError2` | SimplePay internal error |
 
 ## Payment & Card Errors (2xxx)
 
 | Code | Enum | Description |
 |------|------|-------------|
+| 2000 | `CurrencyNotValid` | Invalid currency |
+| 2001 | `SimpleAppUnavailable` | Simple app temporarily unavailable |
 | 2003 | `InvalidPassword` | Invalid password |
 | 2004 | `GeneralError2` | General error |
 | 2006 | `MerchantNotFound` | Merchant not found |
+| 2007 | `InvalidCartData` | Invalid cart data |
 | 2008 | `InvalidEmail` | Invalid email address |
 | 2010 | `InvalidTransactionId` | Invalid transaction ID |
 | 2013 | `InsufficientFunds` | Insufficient funds on card |
@@ -39,13 +50,16 @@ try {
 | 2019 | `AcquirerTimeout` | Acquirer communication timeout |
 | 2020 | `AcquirerError` | Acquirer bank error |
 | 2021 | `Interactive3dsRequired` | Card issuer requires interactive 3DS verification |
+| 2022 | `RefundBeforeAuthorization` | Refund requested before the authorization was completed |
 | 2023 | `Repeated3dsFailed` | Repeated 3DS verification also failed |
 | 2030 | `CardNotDeletableOrInvalidAmount` | Card not deletable (positive balance) / Invalid amount |
 | 2040 | `InvalidCurrency` | Invalid currency |
 | 2063 | `CardInactive` | Card inactive |
 | 2064 | `InvalidCardData` | Invalid card data |
+| 2065 | `CardRevocationRequired` | Card must be revoked / card does not exist |
 | 2066 | `CardNotChargeableOrLimitExceeded` | Card not chargeable / limit exceeded |
 | 2068 | `CardDataErrorOrNotExist` | Card data error / card does not exist |
+| 2070 | `CardTypeNotAllowed` | Card type not allowed or not recognized |
 | 2071 | `InvalidCardDataOrNotExist` | Invalid card data / card does not exist |
 | 2072 | `InvalidCardDataCheckRequired` | Invalid card data, verification required |
 | 2073 | `InvalidCardDataCheckRequired2` | Invalid card data, verification required |
@@ -53,6 +67,7 @@ try {
 | 2077 | `InvalidCvc` | Invalid CVC |
 | 2078 | `GeneralCardError` | General error, card issuer does not disclose the reason |
 | 2079 | `AcquirerNotAvailable` | Acquirer bank not available for routing |
+| 2121 | `InvalidRecurringAmount` | Invalid recurring amount |
 | 2130 | `InvalidInputCode` | Invalid input code |
 | 2131 | `InvalidAddress` | Invalid address |
 | 2132 | `InvalidBirthDate` | Invalid birth date |
@@ -70,18 +85,33 @@ try {
 | 3006 | `ThreeDsCardAssociationTimeout` | 3DS error - Card association response missing or delayed |
 | 3012 | `ThreeDsNotCapableCard` | 3DS error, card not 3DS capable |
 | 3013 | `ThreeDsProcessError3` | 3DS process error |
+| 3101 | `Invalid3dsIssuerResponse` | Invalid 3DS response from the issuing bank |
 | 3102 | `Invalid3dsVersion` | Invalid 3DS version |
+| 3103 | `ThreeDsTemporaryOutage` | Temporary outage during 3DS verification |
+| 3201 | `ThreeDsDataMissing` | Incomplete 3DS data |
+| 3202 | `ThreeDsDataError` | Incorrect 3DS data |
 | 3203 | `ThreeDsDataFormatError` | 3DS data format error or missing required data |
+| 3204 | `ThreeDsDuplicateData` | Duplicate 3DS data |
+| 3301 | `ThreeDsDuplicateId` | Duplicate 3DS ID |
+| 3302 | `ThreeDsEncryptionError` | 3DS data with incorrect encryption |
 | 3303 | `ThreeDsInternalError` | 3DS internal error, invalid 3DS endpoint |
+| 3304 | `ThreeDsInvalidIsoCode` | Incorrect ISO code in the 3DS data |
+| 3305 | `ThreeDsInvalidTransactionData` | Incorrect transaction data during 3DS verification |
+| 3306 | `ThreeDsInvalidMcc` | Invalid MCC code configured for the custom VPOS |
+| 3307 | `ThreeDsVersionUndetermined` | 3DS version supported by the card cannot be determined |
 | 3402 | `ThreeDsVerificationTimeout` | 3DS verification process timeout |
 | 3403 | `ThreeDsTemporaryError` | 3DS temporary system error |
 | 3404 | `ThreeDsPermanentError` | 3DS permanent system error |
+| 3405 | `ThreeDsSystemError` | 3DS system error |
+| 3500 | `ThreeDsAcsGeneralError` | 3DS ACS general error, card issuer side |
 | 3501 | `ThreeDsAcsCancelledByUser` | 3DS ACS - user cancelled interactive authentication |
 | 3504 | `ThreeDsAcsTimeout` | 3DS ACS timeout, card issuer side |
 | 3505 | `ThreeDsAcsNoResponse` | 3DS ACS timeout, no response from card issuer |
 | 3506 | `ThreeDsAcsTransactionError` | 3DS ACS transaction error, card issuer side |
 | 3507 | `ThreeDsAcsUnknownError` | 3DS ACS unknown error, card issuer side |
 | 3508 | `ThreeDsAcsComponentError` | 3DS ACS transaction error in card issuer component |
+| 3911 | `ThreeDsDataError2` | Incorrect 3DS data |
+| 3912 | `ThreeDsDataError3` | Incorrect 3DS data |
 
 ## API Errors (5xxx)
 
@@ -333,6 +363,15 @@ try {
 | 5507 | `BrowserHeightRequired` | Browser height required |
 | 5508 | `BrowserWidthRequired` | Browser width required |
 | 5509 | `BrowserTzRequired` | Browser timezone required |
+| 5511 | `InvalidBrowserAccept` | Invalid browser accept |
+| 5512 | `InvalidBrowserAgent` | Invalid browser agent |
+| 5513 | `InvalidBrowserIp` | Invalid browser IP address |
+| 5514 | `InvalidBrowserJava` | Invalid browser java |
+| 5515 | `InvalidBrowserLanguage` | Invalid browser language |
+| 5516 | `InvalidBrowserColor` | Invalid browser color |
+| 5517 | `InvalidBrowserHeight` | Invalid browser height |
+| 5518 | `InvalidBrowserWidth` | Invalid browser width |
+| 5519 | `InvalidBrowserTz` | Invalid browser timezone |
 | 5530 | `InvalidType` | Invalid type |
 | 5555 | `RavenCallError` | Raven call error |
 
