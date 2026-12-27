@@ -1,6 +1,17 @@
 # Release Notes
 
-## [Unreleased](https://github.com/NETipar/simplepay/compare/v2.2.1...HEAD)
+## [Unreleased](https://github.com/NETipar/simplepay/compare/v2.3.0...HEAD)
+
+## [v2.3.0](https://github.com/NETipar/simplepay/compare/v2.2.1...v2.3.0) - 2026-12-27
+
+### Added
+
+- 39 error codes that SimplePay's developer portal and English documentation list, such as `2070` (card type not allowed) and `3307` (3DS version cannot be determined). `SimplePayApiException` now describes them instead of reporting an unknown code, and `getResolvedCodes()` returns them. `ErrorCode` holds 390 codes. Where SimplePay publishes no Hungarian text, the description is a translation of the English one.
+- Action: a `match` over `ErrorCode` that lists every case and has no `default` arm must cover the new cases.
+
+### Documentation
+
+- The English and Hungarian error code tables list the new codes.
 
 ## [v2.2.1](https://github.com/NETipar/simplepay/compare/v2.2.0...v2.2.1) - 2026-12-03
 
