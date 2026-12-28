@@ -25,9 +25,15 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        php: [8.3, 8.4, 8.5]
+        php: [8.3, 8.4, 8.5, 8.6]
         laravel: [12.*, 13.*]
         stability: [prefer-lowest, prefer-stable]
+        # The dev dependencies do not install on PHP 8.6 with Laravel 12: the
+        # ParaTest releases Pest 4 can use stop at PHP 8.5, and Pest 5 needs
+        # Symfony 8, which Testbench 10 does not allow.
+        exclude:
+          - php: 8.6
+            laravel: 12.*
         include:
           - laravel: 12.*
             testbench: 10.*
